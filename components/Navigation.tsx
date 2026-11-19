@@ -1,123 +1,96 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-
-const navLinks = [
-  { label: "Work", href: "#work" },
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Contact", href: "#contact" },
-];
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { contactEmail } from "@/lib/portfolio";
+import ThemeToggle from "@/components/ThemeToggle";
+import SoundToggle from "@/components/SoundToggle";
 
 export default function Navigation() {
-  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const navLinks = [
+    { label: "Work", href: isHome ? "#work" : "/work" },
+    { label: "About", href: isHome ? "#about" : "/#about" },
+    { label: "Skills", href: isHome ? "#skills" : "/#skills" },
+    { label: "Contact", href: isHome ? "#contact" : "/#contact" },
+  ];
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 80);
-    window.addEventListener("scroll", onScroll);
+    const threshold = 24; // px scrolled before the header turns blurry
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      setScrolled(window.scrollY > threshold);
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!menuOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => { if (desktop.matches) dialogRef.current?.close(); };
+    desktop.addEventListener("change", closeOnDesktop);
+    closeOnDesktop();
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      desktop.removeEventListener("change", closeOnDesktop);
+    };
   }, [menuOpen]);
+
+  function openMenu() {
+    dialogRef.current?.showModal();
+    setMenuOpen(true);
+  }
+
+  function navigateToSection(href: string) {
+    dialogRef.current?.close();
+    if (!href.startsWith("#")) return;
+    // Native dialog restores trigger focus; then move it to the chosen section.
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(href)?.focus({ preventScroll: true }));
+  }
 
   return (
     <>
-      <motion.header
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.2, ease: [0.23, 1, 0.32, 1] }}
-        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-500 ${
-          scrolled
-            ? "py-4 glass"
-            : "py-6 bg-transparent"
-        }`}
-      >
-        <div className="max-w-[1440px] mx-auto px-6 md:px-12 flex items-center justify-between">
-          {/* Logo */}
-          <a href="#" className="relative z-[101]">
-            <span className="font-display font-800 text-xl tracking-tight">
-              JD
-            </span>
-            <span className="text-accent-primary font-display font-800 text-xl">
-              .
-            </span>
-          </a>
-
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-10">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="font-body text-sm text-text-secondary hover:text-text-primary link-underline transition-colors duration-300 tracking-wide uppercase"
-              >
-                {link.label}
-              </a>
-            ))}
-            <a
-              href="#contact"
-              className="magnetic-btn font-body text-sm font-medium px-6 py-2.5 rounded-full border border-accent-primary/30 text-accent-primary hover:bg-accent-primary hover:text-surface-primary transition-all duration-400 tracking-wide uppercase"
-            >
-              Hire Me
-            </a>
+      <header className={`nav${scrolled ? " nav--scrolled" : ""}`}>
+        <div className="wrap nav-inner">
+          <a href="#main" className="skip-link">Skip to content</a>
+          <a href={isHome ? "#home" : "/#home"} className="wordmark" aria-label="Jonah del Rosario, home">JD<span aria-hidden="true">.</span></a>
+          <nav className="desktop-nav" aria-label="Main navigation">
+            {navLinks.map((link) => <a key={link.label} href={link.href} className="link" aria-current={link.label === "Work" && pathname === "/work" ? "page" : undefined}>{link.label}</a>)}
           </nav>
-
-          {/* Mobile Menu Toggle */}
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden relative z-[101] w-10 h-10 flex flex-col items-center justify-center gap-1.5"
-            aria-label="Toggle menu"
-          >
-            <motion.span
-              animate={menuOpen ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }}
-              className="block w-6 h-[1.5px] bg-text-primary origin-center"
-            />
-            <motion.span
-              animate={menuOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
-              className="block w-6 h-[1.5px] bg-text-primary"
-            />
-            <motion.span
-              animate={menuOpen ? { rotate: -45, y: -7 } : { rotate: 0, y: 0 }}
-              className="block w-6 h-[1.5px] bg-text-primary origin-center"
-            />
-          </button>
+          <div className="nav-controls">
+            <SoundToggle />
+            <ThemeToggle />
+            <button type="button" className="menu-toggle btn btn--secondary" aria-expanded={menuOpen} aria-controls="mobile-menu" aria-haspopup="dialog" onClick={openMenu}>Menu <span aria-hidden="true">☰</span></button>
+          </div>
         </div>
-      </motion.header>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
-            className="fixed inset-0 z-[99] bg-surface-primary flex flex-col items-center justify-center"
-          >
-            <nav className="flex flex-col items-center gap-8">
-              {navLinks.map((link, i) => (
-                <motion.a
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setMenuOpen(false)}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  transition={{ delay: i * 0.08, duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-                  className="font-display text-4xl font-700 tracking-tight text-text-primary hover:text-accent-primary transition-colors"
-                >
-                  {link.label}
-                </motion.a>
-              ))}
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      </header>
+      <dialog ref={dialogRef} id="mobile-menu" className="mobile-menu" aria-labelledby="menu-title" onClose={() => setMenuOpen(false)}>
+        <div className="wrap mobile-menu-inner">
+          <div className="mobile-menu-head">
+            <p id="menu-title">Navigation</p>
+            <button type="button" className="btn btn--secondary" onClick={() => dialogRef.current?.close()} autoFocus>Close menu <span aria-hidden="true">×</span></button>
+          </div>
+          <nav aria-label="Mobile navigation">
+            {navLinks.map((link) => <a key={link.label} href={link.href} className="link" onClick={() => navigateToSection(link.href)}>{link.label}</a>)}
+          </nav>
+          <a href={`mailto:${contactEmail}`} className="btn btn--primary" onClick={() => dialogRef.current?.close()}>Email Jonah <span aria-hidden="true">↗</span></a>
+        </div>
+      </dialog>
     </>
   );
 }

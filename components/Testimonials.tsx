@@ -50,7 +50,7 @@ export default function Testimonials() {
             initial={{ opacity: 0, y: 40 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.1, ease: [0.23, 1, 0.32, 1] }}
-            className="font-display text-4xl md:text-6xl font-800 tracking-tight mb-20"
+            className="font-display text-4xl md:text-6xl font-extrabold tracking-tight mb-20"
           >
             What people
             <br />
@@ -117,7 +117,7 @@ export default function Testimonials() {
                   </div>
                   <div>
                     <div
-                      className={`font-display text-sm font-600 transition-colors duration-300 ${
+                      className={`font-display text-sm font-semibold transition-colors duration-300 ${
                         activeIndex === i
                           ? "text-text-primary"
                           : "text-text-secondary"

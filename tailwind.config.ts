@@ -8,9 +8,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Syne"', "sans-serif"],
+        display: ['"Outfit"', "sans-serif"],
         body: ['"Outfit"', "sans-serif"],
-        mono: ['"JetBrains Mono"', "monospace"],
+        mono: ["ui-monospace", "monospace"],
       },
       colors: {
         surface: {
@@ -26,8 +26,8 @@ const config: Config = {
         },
         text: {
           primary: "#fafafa",
-          secondary: "#888888",
-          tertiary: "#555555",
+          secondary: "#b5b5b5",
+          tertiary: "#a3a3a3",
         },
       },
       animation: {

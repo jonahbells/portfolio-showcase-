@@ -3,6 +3,9 @@
 
 # next.js
 /.next/
+/.next-dev/
+/.next-build/
+/.taste-skill/
 /out/
 
 # production

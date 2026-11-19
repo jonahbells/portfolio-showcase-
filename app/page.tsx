@@ -1,35 +1,26 @@
-"use client";
-
-import CustomCursor from "@/components/CustomCursor";
 import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
-import Marquee from "@/components/Marquee";
 import Works from "@/components/Works";
 import About from "@/components/About";
 import Skills from "@/components/Skills";
-import Testimonials from "@/components/Testimonials";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import GridBackground from "@/components/GridBackground";
 
 export default function Home() {
   return (
-    <>
-      <CustomCursor />
-      <div className="grain-overlay" />
-
+    <div className="relative isolate">
+      <GridBackground className="fixed -z-10" />
       <Navigation />
-
-      <main>
+      <main id="main" tabIndex={-1}>
         <Hero />
-        <Marquee />
         <Works />
         <About />
         <Skills />
-        <Testimonials />
+        {/* Testimonials stay unpublished until their attribution and claims are confirmed. */}
         <Contact />
       </main>
-
       <Footer />
-    </>
+    </div>
   );
 }
