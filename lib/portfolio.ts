@@ -1,5 +1,9 @@
-// Existing portfolio content, retained without adding results or ownership claims.
-// Supply verified project URLs, screenshots, role, decisions, and outcomes next.
+export type ProjectStores = {
+  apple?: boolean;
+  google?: boolean;
+  region?: string;
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -7,45 +11,73 @@ export type Project = {
   year: string;
   description: string;
   tags: string[];
+  icon?: string;
+  iconFill?: boolean;
+  iconBg?: string;
   url?: string;
+  stores?: ProjectStores;
 };
 
 export const projects: Project[] = [
   {
-    slug: "tradeflow",
-    title: "TradeFlow",
-    category: "Trading analytics",
-    year: "2025",
-    description: "A trading dashboard with live market data and portfolio tracking, connected to WebSocket feeds and a Node.js backend.",
-    tags: ["Next.js", "Node.js", "WebSocket", "PostgreSQL"],
+    slug: "ec-one",
+    title: "EC ONE",
+    category: "Multi-channel e-commerce",
+    year: "2026",
+    description:
+      "A multi-channel e-commerce platform unifying orders, inventory, ads, CRM, and P&L in one dashboard, built with Next.js, WebSocket, and Supabase with LINE, Shopify, and Amazon integrations.",
+    tags: ["Next.js", "WebSocket", "Supabase", "LINE", "Shopify", "Amazon"],
+    icon: "/projects/ec-one.svg",
+    url: "https://econe-cloud.com/",
   },
   {
-    slug: "nexora",
-    title: "Nexora",
-    category: "E-commerce",
-    year: "2025",
-    description: "A headless storefront with a custom CMS, real-time inventory management, and Stripe payments.",
-    tags: ["React", "Python", "Redis", "Stripe API"],
+    slug: "chaku-ad",
+    title: "ChakuAD",
+    category: "Mobile & web monorepo",
+    year: "2026",
+    description:
+      "A fullstack monorepo with a React Native (Expo) VoIP calling app, a Next.js admin & business portal, and Firebase Functions for Twilio calls, location-based ads, and QR rewards.",
+    tags: ["React Native", "Expo", "Next.js", "Twilio Voice", "Firebase", "TypeScript"],
+    icon: "/projects/chaku-ad.png",
+    url: "https://chaku-ad.vercel.app/",
+    stores: {
+      apple: true,
+      google: true,
+      region: "Japan",
+    },
   },
   {
-    slug: "cloudpulse",
-    title: "CloudPulse",
-    category: "Infrastructure monitoring",
-    year: "2024",
-    description: "A monitoring platform that brings logs, alerts, and system health dashboards together for distributed services.",
-    tags: ["TypeScript", "Docker", "AWS", "GraphQL"],
+    slug: "genki-tracker",
+    title: "Genki Tracker",
+    category: "Health & wellness mobile",
+    year: "2026",
+    description:
+      "A local-first React Native (Expo) health app with custom Swift and Kotlin audio modules for laughter tracking, mood check-ins, ESM reminders, QR rewards, and queued Supabase sync.",
+    tags: ["React Native", "Expo", "Supabase", "Swift", "Kotlin", "TypeScript"],
+    icon: "/projects/genki-tracker.png",
+    iconFill: true,
   },
   {
-    slug: "collabra",
-    title: "Collabra",
-    category: "Real-time collaboration",
-    year: "2024",
-    description: "A shared document editor with presence indicators, version history, and CRDTs for concurrent editing.",
-    tags: ["Next.js", "WebRTC", "MongoDB", "Socket.io"],
+    slug: "perks-mania",
+    title: "Perks Mania",
+    category: "Loyalty & rewards app",
+    year: "2026",
+    description:
+      "A digital loyalty and rewards mobile app for discovering nearby partner merchants on interactive maps, scanning QR codes to earn points, and redeeming tiered perks.",
+    tags: ["React Native", "Expo", "TypeScript", "Firebase", "Maps", "QR Rewards"],
+    icon: "/projects/perksmania.png",
+    iconFill: true,
+    iconBg: "#3843d2",
+    url: "https://www.perksmania.com/",
+    stores: {
+      apple: true,
+      google: true,
+      region: "Philippines",
+    },
   },
 ];
 
-export const featuredProjects = projects.slice(0, 3);
+export const featuredProjects = projects.slice(0, 4);
 
 export const contactEmail = "delrosariojonahagliam@gmail.com";
 

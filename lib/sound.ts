@@ -1,78 +1,194 @@
-export type SoundKind = "hover" | "press";
+export type SoundKind = "hover" | "press" | "release";
 export const soundStorageKey = "portfolio-sound";
 
 type Listener = (enabled: boolean) => void;
 
 let enabled: boolean | null = null;
 let context: AudioContext | null = null;
+let noiseBuffer: AudioBuffer | null = null;
 let lastHoverAt = 0;
 const listeners = new Set<Listener>();
 
 export function isSoundEnabled(): boolean {
   if (enabled !== null) return enabled;
   let saved: string | null = null;
-  try { saved = localStorage.getItem(soundStorageKey); } catch { /* Default on for this visit. */ }
+  try {
+    saved = localStorage.getItem(soundStorageKey);
+  } catch {
+    /* Default on for this visit. */
+  }
   enabled = saved !== "off";
   return enabled;
 }
 
 export function setSoundEnabled(next: boolean) {
   enabled = next;
-  try { localStorage.setItem(soundStorageKey, next ? "on" : "off"); } catch { /* Still applies for this visit. */ }
+  try {
+    localStorage.setItem(soundStorageKey, next ? "on" : "off");
+  } catch {
+    /* Still applies for this visit. */
+  }
   listeners.forEach((listener) => listener(next));
 }
 
 export function subscribeSound(listener: Listener) {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
-function audioContext(): AudioContext | null {
+function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
   const Ctor: typeof AudioContext | undefined =
     window.AudioContext ??
     (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctor) return null;
   if (!context) {
-    try { context = new Ctor(); } catch { return null; }
+    try {
+      context = new Ctor();
+    } catch {
+      return null;
+    }
   }
-  if (context.state === "suspended") void context.resume();
   return context;
 }
 
-// One chiptune note: square wave, instant attack, stepped decay.
-function note(ctx: AudioContext, frequency: number, delay: number, duration: number, peak: number, type: OscillatorType = "square") {
-  const start = ctx.currentTime + delay;
+// Pre-generated short white-noise buffer reused for every click transient.
+function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+  if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) {
+    return noiseBuffer;
+  }
+  const length = Math.ceil(ctx.sampleRate * 0.03); // 30ms burst
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const channel = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) {
+    channel[i] = Math.random() * 2 - 1;
+  }
+  noiseBuffer = buffer;
+  return buffer;
+}
+
+function jitter(amount = 0.04): number {
+  return 1 + (Math.random() * 2 - 1) * amount;
+}
+
+// Filtered noise snap mimicking a microswitch leaf spring.
+function playNoiseBurst(
+  ctx: AudioContext,
+  start: number,
+  frequency: number,
+  q: number,
+  duration: number,
+  peak: number
+) {
+  const source = ctx.createBufferSource();
+  source.buffer = getNoiseBuffer(ctx);
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.setValueAtTime(frequency, start);
+  filter.Q.setValueAtTime(q, start);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.linearRampToValueAtTime(peak, start + 0.0007);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+  source.connect(filter).connect(gain).connect(ctx.destination);
+  source.start(start);
+  source.stop(start + duration + 0.004);
+}
+
+// Short damped shell resonance that gives a physical mouse housing its body.
+function playShellThud(
+  ctx: AudioContext,
+  start: number,
+  startHz: number,
+  endHz: number,
+  duration: number,
+  peak: number
+) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(frequency, start);
+
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(startHz, start);
+  osc.frequency.exponentialRampToValueAtTime(endHz, start + duration);
+
   gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(peak, start + 0.004);
+  gain.gain.linearRampToValueAtTime(peak, start + 0.0008);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
   osc.connect(gain).connect(ctx.destination);
   osc.start(start);
-  osc.stop(start + duration + 0.02);
+  osc.stop(start + duration + 0.005);
+}
+
+const SOUND_VOLUME: Record<SoundKind, number> = {
+  hover: 1,
+  press: 1,
+  release: 1,
+};
+
+function triggerClick(ctx: AudioContext, kind: SoundKind) {
+  const volume = SOUND_VOLUME[kind];
+  if (volume <= 0) return;
+
+  const now = ctx.currentTime;
+  const v = jitter(0.045);
+
+  if (kind === "hover") {
+    // Crisp, light micro-tick on hover.
+    playNoiseBurst(ctx, now, 3400 * v, 2.0, 0.011, 0.65 * volume);
+    return;
+  }
+
+  if (kind === "release") {
+    // Lighter, slightly higher-pitched microswitch release snap.
+    playNoiseBurst(ctx, now, 3900 * v, 2.0, 0.014, 0.85 * volume);
+    playNoiseBurst(ctx, now, 1750 * v, 2.2, 0.013, 0.45 * volume);
+    playShellThud(ctx, now, 520 * v, 210 * v, 0.01, 0.16 * volume);
+    return;
+  }
+
+  // Primary physical mouse button click (press down):
+  // crisp high-mid switch snap + hollow plastic housing resonance.
+  playNoiseBurst(ctx, now, 3100 * v, 1.8, 0.018, 1.2 * volume);
+  playNoiseBurst(ctx, now + 0.001, 1300 * v, 2.0, 0.02, 0.8 * volume);
+  playShellThud(ctx, now, 440 * v, 140 * v, 0.014, 0.3 * volume);
+}
+
+export function unlockSound() {
+  if (!isSoundEnabled()) return;
+  const ctx = getAudioContext();
+  if (ctx && ctx.state === "suspended") {
+    void ctx.resume();
+  }
 }
 
 export function playSound(kind: SoundKind) {
   if (!isSoundEnabled()) return;
-  const ctx = audioContext();
-  // Browsers keep audio locked until a real gesture, so early hovers stay silent.
-  if (!ctx || ctx.state !== "running") return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
 
   if (kind === "hover") {
+    // Browsers lock audio until the first real gesture; keep early hovers silent.
+    if (ctx.state !== "running") return;
     const now = performance.now();
-    if (now - lastHoverAt < 70) return;
+    if (now - lastHoverAt < 65) return;
     lastHoverAt = now;
-    // Game Boy cursor tick: a quick, bright pip.
-    note(ctx, 1568, 0, 0.028, 0.03);
-    note(ctx, 2093, 0.024, 0.03, 0.022);
+    triggerClick(ctx, "hover");
     return;
   }
 
-  // Menu confirm: rising three-step arpeggio.
-  note(ctx, 784, 0, 0.05, 0.045);
-  note(ctx, 1046.5, 0.048, 0.05, 0.045);
-  note(ctx, 1568, 0.096, 0.09, 0.055);
+  if (ctx.state === "running") {
+    triggerClick(ctx, kind);
+  } else if (ctx.state === "suspended") {
+    void ctx.resume().then(() => {
+      if (isSoundEnabled() && ctx.state === "running") {
+        triggerClick(ctx, kind);
+      }
+    });
+  }
 }

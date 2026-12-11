@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { isSoundEnabled, setSoundEnabled, soundStorageKey, subscribeSound } from "@/lib/sound";
+import { isSoundEnabled, playSound, setSoundEnabled, soundStorageKey, subscribeSound } from "@/lib/sound";
 
 export default function SoundToggle() {
   const [enabled, setEnabled] = useState(true);
@@ -19,16 +19,23 @@ export default function SoundToggle() {
     };
   }, []);
 
+  function toggle() {
+    const next = !enabled;
+    setSoundEnabled(next);
+    if (next) playSound("press");
+  }
+
   return (
     <button
       type="button"
       className="sound-toggle"
+      data-sound-toggle
       aria-pressed={enabled}
       aria-label={enabled ? "Mute interface sounds" : "Enable interface sounds"}
       title={enabled ? "Sounds on" : "Sounds off"}
-      onClick={() => setSoundEnabled(!enabled)}
+      onClick={toggle}
     >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M11 5 6 9H3v6h3l5 4V5Z" />
         {enabled ? (
           <>

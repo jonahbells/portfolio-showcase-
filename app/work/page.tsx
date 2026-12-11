@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
-import GridBackground from "@/components/GridBackground";
 import WorkArchive from "@/components/WorkArchive";
 
 export const metadata: Metadata = {
   title: "All projects | Jonah del Rosario",
   description:
-    "Every project in Jonah del Rosario’s portfolio: trading analytics, headless commerce, infrastructure monitoring, and real-time collaboration.",
+    "Every project in Jonah del Rosario’s portfolio: multi-channel e-commerce (EC ONE), VoIP mobile & web monorepo (ChakuAD), health tracking (Genki Tracker), and loyalty rewards (Perks Mania).",
   openGraph: {
     title: "All projects | Jonah del Rosario",
-    description: "Fullstack projects across trading, commerce, infrastructure, and collaboration.",
+    description: "Fullstack and mobile projects across e-commerce, VoIP, health tracking, and loyalty rewards.",
     type: "website",
     locale: "en_US",
   },
@@ -20,7 +19,6 @@ export const metadata: Metadata = {
 export default function WorkPage() {
   return (
     <div className="relative isolate">
-      <GridBackground className="fixed -z-10" />
       <Navigation />
       <main id="main" tabIndex={-1} className="work-page">
         <WorkArchive />

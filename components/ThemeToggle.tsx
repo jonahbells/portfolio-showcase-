@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { themeStorageKey, type Theme, type ThemePreference } from "@/lib/theme";
+
+type ViewTransitionLike = {
+  ready: Promise<void>;
+};
+
+type DocumentWithViewTransition = Document & {
+  startViewTransition?: (update: () => void) => ViewTransitionLike;
+};
 
 const options: { id: ThemePreference; label: string }[] = [
   { id: "system", label: "System" },
@@ -24,7 +33,7 @@ function applyTheme(theme: Theme, preference: ThemePreference) {
   document.documentElement.dataset.theme = theme;
   document.documentElement.dataset.themePreference = preference;
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
-    meta.content = theme === "dark" ? "#0a0a0a" : "#f7f8f2";
+    meta.content = theme === "dark" ? "#000000" : "#fbfbfd";
   });
 }
 
@@ -59,22 +68,80 @@ export default function ThemeToggle() {
     };
   }, []);
 
-  function pick(next: ThemePreference) {
+  function pick(next: ThemePreference, moveFocus = false, originEl?: HTMLElement | null) {
+    const nextTheme = next === "system" ? systemTheme() : next;
+    const currentTheme = document.documentElement.dataset.theme;
+    const targetButton =
+      originEl ?? document.querySelector<HTMLButtonElement>(`[data-theme-option="${next}"]`);
+
     savedPreference.current = next;
-    applyTheme(next === "system" ? systemTheme() : next, next);
-    setPreference(next);
-    try { localStorage.setItem(themeStorageKey, next); } catch { /* Still works for this visit. */ }
-    document.querySelector<HTMLButtonElement>(`[data-theme-option="${next}"]`)?.focus();
+    try {
+      localStorage.setItem(themeStorageKey, next);
+    } catch {
+      /* Still works for this visit. */
+    }
+
+    const commit = () => {
+      applyTheme(nextTheme, next);
+      flushSync(() => setPreference(next));
+    };
+
+    const doc = document as DocumentWithViewTransition;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const shouldAnimate =
+      Boolean(doc.startViewTransition) &&
+      !reduceMotion &&
+      Boolean(targetButton) &&
+      nextTheme !== currentTheme;
+
+    if (!shouldAnimate || !doc.startViewTransition || !targetButton) {
+      applyTheme(nextTheme, next);
+      setPreference(next);
+      if (moveFocus) targetButton?.focus();
+      return;
+    }
+
+    const rect = targetButton.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = doc.startViewTransition(commit);
+
+    if (moveFocus) targetButton.focus();
+
+    void transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 540,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          }
+        );
+      })
+      .catch(() => {
+        /* Ignore interrupted transitions during rapid switching. */
+      });
   }
 
   function onKeyDown(event: React.KeyboardEvent) {
     const index = order.indexOf(preference ?? "system");
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
       event.preventDefault();
-      pick(order[(index + 1) % order.length]);
+      pick(order[(index + 1) % order.length], true);
     } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
       event.preventDefault();
-      pick(order[(index + order.length - 1) % order.length]);
+      pick(order[(index + order.length - 1) % order.length], true);
     }
   }
 
@@ -91,7 +158,7 @@ export default function ThemeToggle() {
           tabIndex={(preference ?? "system") === option.id ? 0 : -1}
           aria-label={option.label}
           title={option.label}
-          onClick={() => pick(option.id)}
+          onClick={(event) => pick(option.id, false, event.currentTarget)}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {option.id === "system" && <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8m-4-4v4" /></>}

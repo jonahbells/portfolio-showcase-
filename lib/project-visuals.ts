@@ -1,12 +1,12 @@
 const accents: Record<string, string> = {
-  tradeflow: "#e8ff47",
-  nexora: "#47ffca",
-  cloudpulse: "#ffb347",
-  collabra: "#ff8a5c",
+  "ec-one": "var(--dot-econe)",
+  "chaku-ad": "var(--dot-chakuad)",
+  "genki-tracker": "var(--dot-cloudpulse)",
+  "perks-mania": "var(--dot-collabra)",
 };
 
 export function projectAccent(slug: string) {
-  return accents[slug] ?? "#e8ff47";
+  return accents[slug] ?? "var(--accent)";
 }
 
 export function projectMonogram(title: string) {
