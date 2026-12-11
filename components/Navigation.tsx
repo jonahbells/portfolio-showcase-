@@ -14,6 +14,7 @@ export default function Navigation() {
     { label: "Work", href: isHome ? "#work" : "/work" },
     { label: "About", href: isHome ? "#about" : "/#about" },
     { label: "Skills", href: isHome ? "#skills" : "/#skills" },
+    { label: "Feedback", href: isHome ? "#feedback" : "/#feedback" },
     { label: "Contact", href: isHome ? "#contact" : "/#contact" },
   ];
   const dialogRef = useRef<HTMLDialogElement>(null);

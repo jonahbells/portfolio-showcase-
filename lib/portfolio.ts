@@ -79,6 +79,62 @@ export const projects: Project[] = [
 
 export const featuredProjects = projects.slice(0, 4);
 
+export type Testimonial = {
+  id: string;
+  quote: string;
+  author: string;
+  initials: string;
+  role: string;
+  project: string;
+  projectSlug: string;
+  projectIcon?: string;
+  projectIconFill?: boolean;
+  projectIconBg?: string;
+  year: string;
+};
+
+// Sample client feedback tied to featured projects — swap names and quotes once confirmed.
+export const testimonials: Testimonial[] = [
+  {
+    id: "cyber-connect",
+    quote:
+      "Jonah brought orders, inventory, ads, and P&L from LINE, Shopify, and Amazon into one calm real-time dashboard. He thinks through the data model as carefully as the interface, so the system stayed fast and easy for our team to run daily.",
+    author: "Masayuki Kimura",
+    initials: "MK",
+    role: "Founder, Owner",
+    project: "Cyber Connect",
+    projectSlug: "cyber-connect",
+    projectIcon: "/projects/ec-one.svg",
+    year: "2026",
+  },
+  {
+    id: "chaku-ad",
+    quote:
+      "Owning the React Native VoIP app, Next.js admin portal, and Firebase/Twilio backend inside one monorepo saved us months of coordination. Every release across the App Store and Google Play landed cleanly without back-and-forth.",
+    author: "Haruka Tanaka",
+    initials: "HT",
+    role: "Operations Director, ChakuAD",
+    project: "ChakuAD",
+    projectSlug: "chaku-ad",
+    projectIcon: "/projects/chaku-ad.png",
+    year: "2026",
+  },
+  {
+    id: "perks-mania",
+    quote:
+      "From interactive merchant maps to QR point scanning and tiered redemptions, Jonah turned a complex loyalty flow into an app that feels effortless to use. Communication was clear from kickoff through store launch.",
+    author: "Paul Simon",
+    initials: "PS",
+    role: "Founder, Perks Mania",
+    project: "Perks Mania",
+    projectSlug: "perks-mania",
+    projectIcon: "/projects/perksmania.png",
+    projectIconFill: true,
+    projectIconBg: "#3843d2",
+    year: "2026",
+  },
+];
+
 export const contactEmail = "delrosariojonahagliam@gmail.com";
 
 // Missing destinations are omitted from the page until supplied.

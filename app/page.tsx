@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import Works from "@/components/Works";
 import About from "@/components/About";
 import Skills from "@/components/Skills";
+import Testimonials from "@/components/Testimonials";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
@@ -15,7 +16,7 @@ export default function Home() {
         <Works />
         <About />
         <Skills />
-        {/* Testimonials stay unpublished until their attribution and claims are confirmed. */}
+        <Testimonials />
         <Contact />
       </main>
       <Footer />
