@@ -6,14 +6,22 @@ import WorkArchive from "@/components/WorkArchive";
 export const metadata: Metadata = {
   title: "All projects | Jonah del Rosario",
   description:
-    "Every project in Jonah del Rosario’s portfolio: multi-channel e-commerce (EC ONE), VoIP mobile & web monorepo (ChakuAD), health tracking (Genki Tracker), and loyalty rewards (Perks Mania).",
+    "Case studies in Jonah del Rosario’s portfolio: multi-channel e-commerce (EC ONE), VoIP mobile & web monorepo (ChakuAD), health tracking (Genki Tracker), and loyalty rewards (Perks Mania).",
+  alternates: { canonical: "/work" },
   openGraph: {
     title: "All projects | Jonah del Rosario",
-    description: "Fullstack and mobile projects across e-commerce, VoIP, health tracking, and loyalty rewards.",
+    description:
+      "Fullstack web and mobile case studies across e-commerce, VoIP, health tracking, and loyalty rewards.",
+    url: "/work",
     type: "website",
     locale: "en_US",
   },
-  twitter: { card: "summary", title: "All projects | Jonah del Rosario" },
+  twitter: {
+    card: "summary_large_image",
+    title: "All projects | Jonah del Rosario",
+    description:
+      "Fullstack web and mobile case studies across e-commerce, VoIP, health tracking, and loyalty rewards.",
+  },
 };
 
 export default function WorkPage() {

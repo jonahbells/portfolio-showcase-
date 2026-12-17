@@ -5,13 +5,13 @@ export default function Hero() {
     <section id="home" className="hero relative" data-enter aria-labelledby="hero-heading">
       <div className="wrap">
         <h1 id="hero-heading">
-          Web applications,
+          Web &amp; mobile apps,
           <br />
           <span className="text-accent-primary">front to back.</span>
         </h1>
-        <p className="hero-byline">Jonah del Rosario · Fullstack developer</p>
+        <p className="hero-byline">Jonah del Rosario · Senior Fullstack &amp; Mobile Engineer</p>
         <p className="lead hero-lead">
-          I build web interfaces, APIs, and the databases behind them. My work spans trading tools, e-commerce, and real-time collaboration.
+          I build production web dashboards, React Native apps, and the APIs and cloud backends behind them—shipping across Japan and the Philippines.
         </p>
         <div className="btn-row">
           <a href="#work" className="btn btn--primary">

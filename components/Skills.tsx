@@ -1,7 +1,34 @@
 const skills = [
-  { title: "Frontend", tools: ["React & Next.js", "React Native", "TypeScript", "Tailwind CSS", "Framer Motion"] },
-  { title: "Backend & data", tools: ["Node.js & Python", "Java", "Mulesoft", "REST & GraphQL", "PostgreSQL & MongoDB", "Redis"] },
-  { title: "Delivery & testing", tools: ["Git & GitHub", "Docker & CI/CD", "AWS & Vercel", "Jest & Cypress"] },
+  {
+    title: "Frontend & mobile",
+    tools: [
+      "React & Next.js",
+      "React Native & Expo",
+      "TypeScript",
+      "Swift & Kotlin (Native Modules)",
+      "Vue.js & Tailwind CSS",
+    ],
+  },
+  {
+    title: "Backend & data",
+    tools: [
+      "Node.js & Moleculer.js",
+      "Supabase & Firebase",
+      "PostgreSQL & MongoDB",
+      "WebSocket, REST & GraphQL",
+      "Java & MuleSoft Anypoint",
+    ],
+  },
+  {
+    title: "Cloud & delivery",
+    tools: [
+      "AWS & Vercel",
+      "App Store & Google Play",
+      "Docker & CI/CD",
+      "Twilio Voice & API Integrations",
+      "Git, GitHub & Testing",
+    ],
+  },
 ];
 
 export default function Skills() {

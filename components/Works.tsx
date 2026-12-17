@@ -22,8 +22,15 @@ export default function Works() {
         <div className="work-grid">
           {featuredProjects.map((project, index) => {
             const cardStyle = { "--tilt": cardTilts[index % cardTilts.length] } as React.CSSProperties;
-            const content = (
-              <>
+
+            return (
+              <Link
+                key={project.slug}
+                href={`/work/${project.slug}`}
+                className="work-card"
+                style={cardStyle}
+                aria-labelledby={`work-title-${project.slug}`}
+              >
                 <div className="work-card-head">
                   <span
                     className={`project-icon${project.icon ? (project.iconFill ? " project-icon--full" : " project-icon--image") : ""}`}
@@ -56,7 +63,10 @@ export default function Works() {
                 <p className="work-card-desc">{project.description}</p>
 
                 {project.stores && (
-                  <div className="store-badges" aria-label={`Available on App Store and Google Play${project.stores.region ? ` in ${project.stores.region}` : ""}`}>
+                  <div
+                    className="store-badges"
+                    aria-label={`Available on App Store and Google Play${project.stores.region ? ` in ${project.stores.region}` : ""}`}
+                  >
                     {project.stores.apple && (
                       <span className="store-badge">
                         <AppleIcon /> App Store
@@ -75,42 +85,14 @@ export default function Works() {
 
                 <div className="work-card-foot">
                   <ul className="tags" aria-label={`${project.title} technologies`}>
-                    {project.tags.map((tag) => (
+                    {project.tags.slice(0, 6).map((tag) => (
                       <li key={tag}>{tag}</li>
                     ))}
                   </ul>
                   <span className="work-card-arrow" aria-hidden="true">
-                    <ArrowIcon direction={project.url ? "up-right" : "right"} />
+                    <ArrowIcon direction="right" />
                   </span>
                 </div>
-              </>
-            );
-
-            if (project.url) {
-              return (
-                <a
-                  key={project.slug}
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="work-card"
-                  style={cardStyle}
-                  aria-labelledby={`work-title-${project.slug}`}
-                >
-                  {content}
-                </a>
-              );
-            }
-
-            return (
-              <Link
-                key={project.slug}
-                href={`/work#${project.slug}`}
-                className="work-card"
-                style={cardStyle}
-                aria-labelledby={`work-title-${project.slug}`}
-              >
-                {content}
               </Link>
             );
           })}

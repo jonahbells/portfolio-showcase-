@@ -7,6 +7,7 @@
 /.next-build/
 /.taste-skill/
 /out/
+/shots/
 
 # production
 /build

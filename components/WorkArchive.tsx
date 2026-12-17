@@ -1,25 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { contactEmail, projects } from "@/lib/portfolio";
+import { useState } from "react";
+import { contactEmail, projects, type ProjectPlatform } from "@/lib/portfolio";
 import { projectAccent } from "@/lib/project-visuals";
 import { AppleIcon, ArrowIcon, GooglePlayIcon, ProjectGlyph } from "@/components/Icons";
 
-const ease = [0.22, 1, 0.36, 1] as const;
-
-const list = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 14 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease } },
-};
+type FilterOption = "All" | ProjectPlatform;
+const filterOptions: FilterOption[] = ["All", "Web", "Mobile"];
 
 export default function WorkArchive() {
-  const reduceMotion = useReducedMotion();
+  const [filter, setFilter] = useState<FilterOption>("All");
+
+  const filteredProjects =
+    filter === "All"
+      ? projects
+      : projects.filter((project) => project.platforms.includes(filter));
 
   return (
     <section className="archive-section" aria-labelledby="archive-heading" tabIndex={-1}>
@@ -31,34 +27,45 @@ export default function WorkArchive() {
           Back to home
         </Link>
 
-        <motion.div
-          className="archive-intro"
-          initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease }}
-        >
+        <div className="archive-intro">
           <h1 id="archive-heading">All projects</h1>
           <p className="lead">
-            Fullstack and mobile projects across multi-channel e-commerce, VoIP monorepos, health tracking, and loyalty rewards.
+            Fullstack web and mobile case studies across multi-channel e-commerce, VoIP monorepos, health tracking, and loyalty rewards.
           </p>
-          <p className="archive-count">
-            <span>{String(projects.length).padStart(2, "0")}</span> projects · 2026
-          </p>
-        </motion.div>
 
-        <motion.div
-          className="archive-list"
-          variants={list}
-          initial={reduceMotion ? false : "hidden"}
-          animate="visible"
-        >
-          {projects.map((project, index) => (
-            <motion.article
-              key={project.slug}
-              id={project.slug}
-              className="archive-item"
-              variants={item}
-            >
+          <div className="archive-toolbar">
+            <div className="filter-pills" role="group" aria-label="Filter projects by platform">
+              {filterOptions.map((option) => {
+                const count =
+                  option === "All"
+                    ? projects.length
+                    : projects.filter((project) => project.platforms.includes(option)).length;
+                const active = filter === option;
+
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    className={`filter-pill${active ? " filter-pill--active" : ""}`}
+                    aria-pressed={active}
+                    onClick={() => setFilter(option)}
+                  >
+                    {option} <span className="filter-pill-count">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="archive-count" aria-live="polite">
+              Showing <span>{String(filteredProjects.length).padStart(2, "0")}</span> of{" "}
+              {String(projects.length).padStart(2, "0")}
+            </p>
+          </div>
+        </div>
+
+        <div className="archive-list">
+          {filteredProjects.map((project, index) => (
+            <article key={project.slug} id={project.slug} className="archive-item">
               <div className="archive-item-head">
                 <div className="archive-item-title-group">
                   <span className="archive-number">
@@ -81,7 +88,11 @@ export default function WorkArchive() {
                       <ProjectGlyph slug={project.slug} />
                     )}
                   </span>
-                  <h2>{project.title}</h2>
+                  <h2>
+                    <Link href={`/work/${project.slug}`} className="archive-title-link">
+                      {project.title}
+                    </Link>
+                  </h2>
                 </div>
                 <div className="archive-item-meta">
                   <span>{project.category}</span>
@@ -89,9 +100,14 @@ export default function WorkArchive() {
                   <span>{project.year}</span>
                 </div>
               </div>
+
               <p className="archive-description">{project.description}</p>
+
               {project.stores && (
-                <div className="store-badges" aria-label={`Available on App Store and Google Play${project.stores.region ? ` in ${project.stores.region}` : ""}`}>
+                <div
+                  className="store-badges"
+                  aria-label={`Available on App Store and Google Play${project.stores.region ? ` in ${project.stores.region}` : ""}`}
+                >
                   {project.stores.apple && (
                     <span className="store-badge">
                       <AppleIcon /> App Store
@@ -107,41 +123,46 @@ export default function WorkArchive() {
                   )}
                 </div>
               )}
+
               <div className="archive-item-foot">
                 <ul className="tags" aria-label={`${project.title} technologies`}>
                   {project.tags.map((tag) => (
                     <li key={tag}>{tag}</li>
                   ))}
                 </ul>
-                {project.url && (
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link link-arrow archive-visit"
-                  >
-                    Visit site{" "}
-                    <span className="arrow">
-                      <ArrowIcon direction="up-right" />
-                    </span>
-                  </a>
-                )}
-              </div>
-            </motion.article>
-          ))}
-        </motion.div>
 
-        <motion.div
-          className="archive-cta"
-          initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease, delay: 0.3 }}
-        >
+                <div className="archive-actions">
+                  <Link href={`/work/${project.slug}`} className="link link-arrow archive-visit">
+                    Case study{" "}
+                    <span className="arrow">
+                      <ArrowIcon direction="right" />
+                    </span>
+                  </Link>
+                  {project.url && (
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link link-muted link-arrow archive-visit"
+                    >
+                      Live site{" "}
+                      <span className="arrow">
+                        <ArrowIcon direction="up-right" />
+                      </span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="archive-cta">
           <h2>Have a project like these?</h2>
           <a href={`mailto:${contactEmail}`} className="btn btn--primary">
             Email Jonah <ArrowIcon direction="up-right" />
           </a>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

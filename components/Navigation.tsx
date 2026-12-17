@@ -85,7 +85,9 @@ export default function Navigation() {
 
           <nav className="desktop-nav" aria-label="Main navigation">
             {navLinks.map((link) => {
-              const isCurrent = link.label === "Work" && pathname === "/work";
+              const isCurrent =
+                (link.label === "Work" && (pathname === "/work" || pathname.startsWith("/work/"))) ||
+                (link.label === "About" && pathname === "/experience");
               return (
                 <a
                   key={link.label}

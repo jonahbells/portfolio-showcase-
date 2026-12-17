@@ -126,9 +126,9 @@ function playShellThud(
 }
 
 const SOUND_VOLUME: Record<SoundKind, number> = {
-  hover: 1,
-  press: 1,
-  release: 1,
+  hover: 0.35,
+  press: 0.42,
+  release: 0.38,
 };
 
 function triggerClick(ctx: AudioContext, kind: SoundKind) {
@@ -140,23 +140,23 @@ function triggerClick(ctx: AudioContext, kind: SoundKind) {
 
   if (kind === "hover") {
     // Crisp, light micro-tick on hover.
-    playNoiseBurst(ctx, now, 3400 * v, 2.0, 0.011, 0.65 * volume);
+    playNoiseBurst(ctx, now, 3400 * v, 2.0, 0.011, 0.45 * volume);
     return;
   }
 
   if (kind === "release") {
     // Lighter, slightly higher-pitched microswitch release snap.
-    playNoiseBurst(ctx, now, 3900 * v, 2.0, 0.014, 0.85 * volume);
-    playNoiseBurst(ctx, now, 1750 * v, 2.2, 0.013, 0.45 * volume);
-    playShellThud(ctx, now, 520 * v, 210 * v, 0.01, 0.16 * volume);
+    playNoiseBurst(ctx, now, 3900 * v, 2.0, 0.014, 0.52 * volume);
+    playNoiseBurst(ctx, now, 1750 * v, 2.2, 0.013, 0.28 * volume);
+    playShellThud(ctx, now, 520 * v, 210 * v, 0.01, 0.12 * volume);
     return;
   }
 
   // Primary physical mouse button click (press down):
-  // crisp high-mid switch snap + hollow plastic housing resonance.
-  playNoiseBurst(ctx, now, 3100 * v, 1.8, 0.018, 1.2 * volume);
-  playNoiseBurst(ctx, now + 0.001, 1300 * v, 2.0, 0.02, 0.8 * volume);
-  playShellThud(ctx, now, 440 * v, 140 * v, 0.014, 0.3 * volume);
+  // crisp high-mid switch snap + hollow plastic housing resonance (kept well below 1.0 to avoid clipping).
+  playNoiseBurst(ctx, now, 3100 * v, 1.8, 0.018, 0.62 * volume);
+  playNoiseBurst(ctx, now + 0.001, 1300 * v, 2.0, 0.02, 0.42 * volume);
+  playShellThud(ctx, now, 440 * v, 140 * v, 0.014, 0.18 * volume);
 }
 
 export function unlockSound() {
